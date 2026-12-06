@@ -1,0 +1,21 @@
+[
+["MCU Movies","easy","Which film started the MCU in 2008?",["Iron Man","Thor","The Incredible Hulk","Captain America"],0,"Iron Man (2008) launched the MCU."],
+["Avengers","easy","What metal is Captain America's shield made of?",["Adamantium","Vibranium","Uru","Titanium"],1,"The shield is a vibranium alloy."],
+["Guardians","easy","What is the only phrase Groot says in the first film?",["I am Groot","We are Groot","I am Steve Rogers","Groot Strong"],0,"Vin Diesel voices Groot."],
+["Spider-Man","easy","What is Peter Parker's uncle's name?",["Ben","Happy","Tony","Max"],0,"Uncle Ben's lesson: great power, great responsibility."],
+["Dialogues","easy","Who says \"I can do this all day\"?",["Tony Stark","Steve Rogers","Bucky Barnes","Sam Wilson"],1,"A line from Captain America: The First Avenger."],
+["Avengers","easy","How many Infinity Stones are there?",["4","5","6","7"],2,"Space, Mind, Reality, Power, Time, Soul."],
+["Avengers","medium","Which stone is in Vision's forehead?",["Time","Soul","Mind","Reality"],2,"The Mind Stone, born from Loki's scepter."],
+["Villains","medium","Who is the villain of Black Panther (2018)?",["Ulysses Klaue","Erik Killmonger","Helmut Zemo","Ayo"],1,"Killmonger is N'Jadaka, T'Challa's cousin."],
+["Fantastic Four","medium","What is Reed Richards' power?",["Invisibility","Super strength","Elasticity","Fire control"],2,"Mr. Fantastic can stretch his body."],
+["X-Men","medium","Where is Professor X's school located?",["Westchester, New York","Metropolis","Salem, Oregon","Boston"],0,"Xavier's School for Gifted Youngsters is in Westchester."],
+["Avengers","medium","Which planet did Thanos destroy as his home world?",["Titan","Xandar","Vormir","Hala"],0,"Titan, whose people he claimed to have saved."],
+["Villains","medium","Which stone is guarded by the Red Skull on Vormir?",["Soul Stone","Power Stone","Time Stone","Space Stone"],0,"The Soul Stone demands a sacrifice of a loved one."],
+["Timeline","hard","How many years passed between the Snap and Endgame's main story?",["3","5","7","10"],1,"Five years, from 2018 to 2023."],
+["Comics","hard","Which designation is the main Marvel comics universe?",["Earth-199999","Earth-616","Earth-1218","Earth-838"],1,"Earth-616 is the main comics continuity; the MCU is Earth-199999."],
+["MCU Movies","hard","Who directed Avengers: Endgame?",["Joss Whedon","James Gunn","Anthony and Joe Russo","Taika Waititi"],2,"The Russo brothers also directed Infinity War."],
+["Villains","hard","Which country does Doctor Doom rule in the comics?",["Sokovia","Latveria","Genosha","Wakanda"],1,"Victor von Doom rules Latveria."],
+["Comics","expert","Who wrote the 1991 comic The Infinity Gauntlet?",["Stan Lee","Jim Starlin","Chris Claremont","Jonathan Hickman"],1,"Jim Starlin created Thanos and wrote the saga."],
+["MCU Movies","expert","Who was announced to play Doctor Doom in Avengers: Doomsday?",["Robert Downey Jr.","Pedro Pascal","Jonathan Majors","Benedict Cumberbatch"],0,"RDJ's return as Doom was revealed at SDCC 2024."],
+["Timeline","expert","In which film is Kang the Conqueror first featured as the main villain?",["Quantumania","Loki","Multiverse of Madness","The Marvels"],0,"Ant-Man and the Wasp: Quantumania (2023). He-Who-Remains was a variant in Loki."]
+]

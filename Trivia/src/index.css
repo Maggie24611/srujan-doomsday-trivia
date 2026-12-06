@@ -1,0 +1,106 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #030705;
+    color: #f1f5f9;
+  }
+
+  body {
+    overflow-x: hidden;
+    background:
+      radial-gradient(ellipse 85% 55% at 50% -10%, rgba(16, 185, 129, 0.24), transparent 65%),
+      radial-gradient(circle at 85% 25%, rgba(6, 95, 70, 0.2), transparent 45%),
+      radial-gradient(circle at 15% 80%, rgba(212, 175, 55, 0.06), transparent 45%),
+      #030705;
+    min-height: 100vh;
+  }
+}
+
+/* Glassmorphism & Doomsday Emerald Surfaces */
+.glass-panel {
+  background: linear-gradient(150deg, rgba(10, 22, 17, 0.86), rgba(4, 10, 8, 0.94));
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(110, 231, 183, 0.16);
+  box-shadow:
+    0 16px 48px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.glass-doom {
+  background: linear-gradient(150deg, rgba(7, 36, 25, 0.88), rgba(4, 12, 9, 0.95));
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(16, 185, 129, 0.42);
+  box-shadow:
+    0 0 36px rgba(16, 185, 129, 0.2),
+    0 18px 48px rgba(0, 0, 0, 0.75),
+    inset 0 1px 0 rgba(167, 243, 208, 0.18);
+}
+
+.doomsday-title-gradient {
+  background: linear-gradient(180deg, #ffffff 0%, #d1fae5 34%, #34d399 70%, #059669 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 34px rgba(16, 185, 129, 0.55));
+}
+
+.gold-gradient-text {
+  background: linear-gradient(135deg, #fef08a 0%, #f5c542 45%, #b45309 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.cyber-grid {
+  background-image:
+    linear-gradient(to right, rgba(52, 211, 153, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(52, 211, 153, 0.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Shimmer sweep on primary buttons */
+.btn-sheen {
+  position: relative;
+  overflow: hidden;
+}
+.btn-sheen::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -75%;
+  width: 50%;
+  height: 200%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.22) 50%,
+    transparent 100%
+  );
+  transform: skewX(-25deg);
+  transition: left 0.65s ease;
+}
+.btn-sheen:hover::after {
+  left: 135%;
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #030705;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(16, 185, 129, 0.45);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(52, 211, 153, 0.78);
+}

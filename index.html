@@ -1,0 +1,66 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Doomsday: Marvel Trivia</title><link rel="stylesheet" href="style.css">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&display=swap" rel="stylesheet"></head><body>
+<canvas id="fx"></canvas>
+<div class="wrap">
+<header class="hero"><h1>DOOMSDAY</h1><p>Survive the briefing. Prove your Marvel mind.</p>
+<div class="cd" id="cd" aria-label="Countdown to Avengers: Doomsday"></div></header>
+<div class="grid"><main>
+<section class="card" id="auth"><h2>Enlist</h2>
+<div class="row"><input id="n" placeholder="Name" autocomplete="name"></div>
+<input id="e" type="email" placeholder="Email" autocomplete="email"><input id="p" type="password" placeholder="Password (6+ characters)" autocomplete="current-password">
+<div class="err" id="aerr"></div><div class="row"><button onclick="auth('register')">Create account</button><button class="ghost" onclick="auth('login')">Log in</button></div></section>
+<section class="card hidden" id="menu"><h2>Choose your mission</h2><div class="meta"><span id="who"></span><button class="ghost" onclick="logout()" style="flex:none;padding:6px 12px">Log out</button></div><br>
+<select id="diff"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option><option value="expert">Expert</option></select>
+<select id="cat"></select><div class="err" id="merr"></div><button onclick="start()">Start quiz</button><div id="done" class="meta" style="margin-top:12px"></div></section>
+<section class="card hidden" id="quiz"><div class="meta"><span id="qn"></span><span id="sc"></span></div><div class="bar"><i id="tb"></i></div>
+<h2 id="qt"></h2><div class="opts" id="opts"></div><div id="fact" class="fact hidden"></div><br><button id="nx" class="hidden" onclick="advance()">Next</button></section>
+<section class="card hidden" id="res"><h2>Mission complete</h2><div class="big" id="rs"></div><p id="rd"></p><button onclick="toMenu()">Back to missions</button></section>
+</main><aside class="card"><h2>Live leaderboard</h2>
+<div class="row"><select id="fd" onchange="lb()"><option value="">All levels</option><option>easy</option><option>medium</option><option>hard</option><option>expert</option></select><select id="fc" onchange="lb()"></select></div>
+<input id="q" placeholder="Search name or ID" oninput="lb()">
+<div class="scroll"><table><thead><tr><th>#</th><th>Name</th><th>Pts</th><th>Acc</th><th>Time</th></tr></thead><tbody id="lb"></tbody></table></div>
+<ul id="feed"></ul></aside></div></div>
+<div id="win" class="hidden"><h1>Doomsday survivors</h1><ol id="wl"></ol><button onclick="this.parentNode.classList.add('hidden')">Close</button></div>
+<script src="/socket.io/socket.io.js"></script><script>
+const $=id=>document.getElementById(id),show=(...a)=>['auth','menu','quiz','res'].forEach(x=>$(x).classList.toggle('hidden',!a.includes(x)));
+let S=JSON.parse(localStorage.u||'null'),cur=null,timer,t0,limit=20,sel={},prev={};
+const api=async(u,b)=>{const r=await fetch(u,{method:b?'POST':'GET',headers:{'Content-Type':'application/json',Authorization:'Bearer '+(S?.token||'')},body:b?JSON.stringify(b):undefined});
+ const j=await r.json();if(r.status===401&&S)logout();if(!r.ok)throw new Error(j.error||'Error');return j};
+// countdown
+const T=new Date('2026-12-18T00:00:00Z');setInterval(()=>{let d=Math.max(0,T-Date.now())/1000;
+ $('cd').innerHTML=[['days',86400],['hrs',3600],['min',60],['sec',1]].map(([l,s])=>{const v=Math.floor(d/s);d-=v*s;return`<div><b>${String(v).padStart(2,'0')}</b><span>${l}</span></div>`}).join('')},1000);
+// particles
+const cv=$('fx'),cx=cv.getContext('2d'),P=[];function rs(){cv.width=innerWidth;cv.height=innerHeight}rs();addEventListener('resize',rs);
+for(let i=0;i<50;i++)P.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,v:.2+Math.random()*.6,r:Math.random()*1.8});
+(function f(){cx.clearRect(0,0,cv.width,cv.height);cx.fillStyle='rgba(255,70,70,.35)';P.forEach(p=>{p.y-=p.v;if(p.y<0)p.y=cv.height;cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill()});requestAnimationFrame(f)})();
+// auth
+async function auth(k){try{S=await api('/api/'+k,{name:$('n').value,email:$('e').value,password:$('p').value});localStorage.u=JSON.stringify(S);enter()}catch(e){$('aerr').textContent=e.message}}
+function logout(){localStorage.removeItem('u');S=null;show('auth');lb()}
+async function enter(){show('menu');$('who').textContent=`${S.name} · ID ${S.pid}`;const m=await api('/api/meta');
+ const o='<option value="all">All categories</option>'+m.categories.map(c=>`<option>${c}</option>`).join('');$('cat').innerHTML=o;$('fc').innerHTML='<option value="">All categories</option>'+o.slice(o.indexOf('</option>')+9);
+ const me=await api('/api/me');$('done').textContent=me.attempts.filter(a=>a.status==='done').map(a=>`${a.difficulty}/${a.category}: ${a.score} pts`).join('  |  ');lb()}
+async function start(){$('merr').textContent='';sel={difficulty:$('diff').value,category:$('cat').value};
+ try{const r=await api('/api/quiz/start',sel);cur=r;$('sc').textContent=r.score+' pts';show('quiz');ask(r.question)}catch(e){$('merr').textContent=e.message}}
+function ask(q){cur.q=q;$('qn').textContent=`Question ${q.n} of ${q.total}`;$('qt').textContent=q.q;$('fact').classList.add('hidden');$('nx').classList.add('hidden');
+ $('opts').innerHTML='';q.options.forEach(o=>{const b=document.createElement('button');b.className='opt';b.textContent=o;b.onclick=()=>pick(o);$('opts').append(b)});
+ limit=q.limit;t0=Date.now();clearInterval(timer);timer=setInterval(()=>{const l=Math.max(0,1-(Date.now()-t0)/1000/limit);$('tb').style.width=l*100+'%';if(l<=0)pick(null)},200)}
+let busy=false;async function pick(c){if(busy)return;busy=true;clearInterval(timer);
+ try{const r=await api('/api/quiz/answer',{...sel,choice:c});[...$('opts').children].forEach(b=>{b.disabled=true;if(b.textContent===r.answer)b.classList.add('good');else if(b.textContent===c)b.classList.add('bad')});
+  $('sc').textContent=r.score+' pts'+(r.streak>1?` · streak ${r.streak}`:'');$('fact').textContent=(r.correct?`+${r.points} pts. `:(c?'Wrong. ':'Time is up. '))+r.fact;$('fact').classList.remove('hidden');
+  cur.res=r;$('nx').textContent=r.done?'See results':'Next';$('nx').classList.remove('hidden')}catch(e){alert(e.message)}busy=false}
+function advance(){const r=cur.res;if(!r.done)return ask(r.next);show('res');$('rs').textContent=r.score+' pts';
+ $('rd').textContent=`${r.correctCount}/${r.total} correct (${Math.round(r.correctCount/r.total*100)}% accuracy). Current rank: #${r.rank}.`}
+function toMenu(){enter()}
+// leaderboard
+async function lb(){const p=new URLSearchParams({difficulty:$('fd').value,category:$('fc').value,search:$('q').value,pid:S?.pid||''});
+ const r=await api('/api/leaderboard?'+p),fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+ const row=(x,c='')=>`<tr class="${c} ${x.rank<=3?'r'+x.rank:''} ${prev[x.pid]&&prev[x.pid]!==x.rank?'moved':''} ${x.pid===S?.pid?'me':''}"><td>${x.rank}</td><td>${esc(x.name)}<br><small>${x.pid}</small></td><td>${x.score}</td><td>${x.answered?Math.round(x.correct/x.answered*100):0}%</td><td>${fmt(x.secs)}</td></tr>`;
+ let h=r.top.map(x=>row(x)).join('');if(r.me&&!r.top.some(x=>x.pid===r.me.pid))h+=`<tr><td colspan=5 style="text-align:center">...</td></tr>`+row(r.me);
+ $('lb').innerHTML=h||'<tr><td colspan=5>No scores yet. Be the first.</td></tr>';prev={};[...r.top,r.me].filter(Boolean).forEach(x=>prev[x.pid]=x.rank)}
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const io_=io();io_.on('lb',()=>{clearTimeout(lb.t);lb.t=setTimeout(lb,400)});
+io_.on('feed',m=>{const li=document.createElement('li');li.textContent=m;$('feed').prepend(li)});
+io_.on('winners',w=>{$('wl').innerHTML=w.map(x=>`<li>#${x.rank} ${esc(x.name)}: ${x.score}</li>`).join('');$('win').classList.remove('hidden')});
+if(S)enter().catch(logout);else{fetch('/api/meta').then(r=>r.json()).then(m=>{$('fc').innerHTML='<option value="">All categories</option>'+m.categories.map(c=>`<option>${c}</option>`).join('')});lb()}
+</script></body></html>

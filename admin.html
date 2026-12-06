@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Doomsday Admin</title><link rel="stylesheet" href="style.css"></head><body>
+<div class="wrap"><h1>Command center</h1><br>
+<section class="card" id="lg"><h2>Organizer login</h2><input id="u" placeholder="Username"><input id="pw" type="password" placeholder="Password"><div class="err" id="er"></div><button onclick="login()">Log in</button></section>
+<div id="app" class="hidden">
+<div class="card"><div class="row" id="stats"></div><br><div class="row"><button onclick="ctl({state:'live'})">Start competition</button><button class="ghost" onclick="ctl({state:'ended'})">End and announce winners</button><button class="ghost" onclick="ctl({open:true})">Enable quiz</button><button class="ghost" onclick="ctl({open:false})">Disable quiz</button><a href="/api/admin/export.csv" onclick="return dl(event)"><button class="ghost" style="width:100%">Export CSV</button></a></div><p id="st" class="meta"></p></div><br>
+<div class="grid"><div class="card"><h2>Master leaderboard</h2><input id="s" placeholder="Search" oninput="draw()"><div class="scroll"><table><thead><tr><th>#</th><th>Name / ID</th><th>Pts</th><th>Correct</th><th>Status</th><th></th></tr></thead><tbody id="m"></tbody></table></div></div>
+<div><div class="card"><h2>Adjust score</h2><input id="ap" placeholder="Participant ID"><input id="ad" type="number" placeholder="Points (+ or -)"><input id="ar" placeholder="Reason"><button onclick="adj()">Apply</button><ul id="log" style="color:var(--dim);font-size:.85rem;padding-left:18px"></ul></div><br>
+<div class="card"><h2>Add question</h2><input id="qc" placeholder="Category"><select id="qd"><option>easy</option><option>medium</option><option>hard</option><option>expert</option></select><input id="qq" placeholder="Question"><input class="o" placeholder="Correct answer"><input class="o" placeholder="Wrong 1"><input class="o" placeholder="Wrong 2"><input class="o" placeholder="Wrong 3"><input id="qf" placeholder="Fun fact"><button onclick="addq()">Save question</button></div></div></div></div></div>
+<script>
+const $=id=>document.getElementById(id);let T=sessionStorage.t||'',D=null;
+const api=async(u,b,m)=>{const r=await fetch(u,{method:m||(b?'POST':'GET'),headers:{'Content-Type':'application/json',Authorization:'Bearer '+T},body:b?JSON.stringify(b):undefined});const j=await r.json();if(!r.ok)throw new Error(j.error||'Error');return j};
+async function login(){try{T=(await api('/api/admin/login',{user:$('u').value,password:$('pw').value})).token;sessionStorage.t=T;go()}catch(e){$('er').textContent=e.message}}
+async function go(){try{D=await api('/api/admin/overview');$('lg').classList.add('hidden');$('app').classList.remove('hidden');
+ $('stats').innerHTML=[['Registered',D.registered],['Active players',D.active],['Completed runs',D.completed],['Avg score',D.avg]].map(([l,v])=>`<div class="card"><div class="big">${v}</div>${l}</div>`).join('');
+ $('st').textContent=`Competition: ${D.state}. Quiz access: ${D.open?'on':'off'}.`;
+ $('log').innerHTML=D.log.map(l=>`<li>${l.admin}: ${l.delta>0?'+':''}${l.delta} (${l.reason})</li>`).join('');draw()}catch{sessionStorage.removeItem('t')}}
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function draw(){const t=$('s').value.toLowerCase();$('m').innerHTML=D.master.filter(r=>!t||r.name.toLowerCase().includes(t)||r.pid.toLowerCase().includes(t)).map(r=>`<tr><td>${r.rank}</td><td>${esc(r.name)}<br><small>${r.pid}</small></td><td>${r.score}</td><td>${r.correct}/${r.answered}</td><td>${r.done?'Done':'Playing'}</td><td><button class="ghost" onclick="rst('${r.pid}')">Reset</button></td></tr>`).join('')}
+async function ctl(b){await api('/api/admin/control',b);go()}
+async function adj(){try{await api('/api/admin/adjust',{pid:$('ap').value.trim(),delta:parseInt($('ad').value),reason:$('ar').value});go()}catch(e){alert(e.message)}}
+async function rst(p){if(confirm('Delete all quiz attempts for '+p+'?')){await api('/api/admin/reset',{pid:p});go()}}
+async function addq(){const o=[...document.querySelectorAll('.o')].map(i=>i.value);try{await api('/api/admin/questions',{category:$('qc').value,difficulty:$('qd').value,q:$('qq').value,options:o,answer:0,fact:$('qf').value});alert('Saved');document.querySelectorAll('#app input:not(#s):not(#ap):not(#ad):not(#ar)').forEach(i=>i.value='')}catch(e){alert(e.message)}}
+async function dl(e){e.preventDefault();const r=await fetch('/api/admin/export.csv',{headers:{Authorization:'Bearer '+T}});const a=document.createElement('a');a.href=URL.createObjectURL(await r.blob());a.download='leaderboard.csv';a.click();return false}
+if(T)go();setInterval(()=>T&&go(),10000);
+</script></body></html>
