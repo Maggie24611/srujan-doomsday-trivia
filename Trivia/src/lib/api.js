@@ -1,4 +1,5 @@
-const API_BASE = import.meta.env.VITE_API_URL || '';
+const BASE_PATH = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '') || BASE_PATH;
 
 export const STORAGE_KEYS = {
   participantToken: 'doomsday_participant_token',

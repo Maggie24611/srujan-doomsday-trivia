@@ -1,3 +1,11 @@
+const ORANGE_AVENUE_STACK = [
+  '"Orange Avenue DEMO"',
+  '"Orange Avenue"',
+  '"Cormorant Garamond"',
+  'Georgia',
+  'serif',
+];
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{js,jsx,ts,tsx}'],
@@ -23,8 +31,8 @@ export default {
         },
       },
       fontFamily: {
-        display: ['Orbitron', 'Cinzel', 'sans-serif'],
-        heading: ['Rajdhani', 'Orbitron', 'sans-serif'],
+        display: ORANGE_AVENUE_STACK,
+        heading: ['Rajdhani', 'system-ui', 'sans-serif'],
         sans: ['Inter', 'system-ui', 'sans-serif'],
       },
       boxShadow: {

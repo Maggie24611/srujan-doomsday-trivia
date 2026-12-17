@@ -7,9 +7,11 @@
     scroll-behavior: smooth;
     background-color: #030705;
     color: #f1f5f9;
+    font-family: 'Inter', system-ui, sans-serif;
   }
 
   body {
+    font-family: 'Inter', system-ui, sans-serif;
     overflow-x: hidden;
     background:
       radial-gradient(ellipse 85% 55% at 50% -10%, rgba(16, 185, 129, 0.24), transparent 65%),
@@ -17,6 +19,13 @@
       radial-gradient(circle at 15% 80%, rgba(212, 175, 55, 0.06), transparent 45%),
       #030705;
     min-height: 100vh;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
   }
 }
 

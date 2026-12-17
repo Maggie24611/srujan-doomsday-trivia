@@ -1,13 +1,68 @@
 import React, { useEffect, useRef } from 'react';
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
 
+function DoomMaskPortrait({ subtle }) {
+  return (
+    <div
+      className="relative aspect-[479/541] w-full overflow-hidden"
+      style={{
+        WebkitMaskImage: subtle
+          ? 'radial-gradient(ellipse 49% 49% at 50% 48%, rgba(0,0,0,1) 30%, rgba(0,0,0,0.48) 60%, transparent 88%)'
+          : 'radial-gradient(ellipse 49% 49% at 50% 48%, rgba(0,0,0,1) 36%, rgba(0,0,0,0.62) 64%, transparent 90%)',
+        maskImage: subtle
+          ? 'radial-gradient(ellipse 49% 49% at 50% 48%, rgba(0,0,0,1) 30%, rgba(0,0,0,0.48) 60%, transparent 88%)'
+          : 'radial-gradient(ellipse 49% 49% at 50% 48%, rgba(0,0,0,1) 36%, rgba(0,0,0,0.62) 64%, transparent 90%)',
+      }}
+    >
+      <img
+        src={`${import.meta.env.BASE_URL}doom-mask.jpg`}
+        alt=""
+        aria-hidden="true"
+        className={`h-full w-full object-cover object-center ${
+          subtle
+            ? 'opacity-25 brightness-90 contrast-110 saturate-105 sm:opacity-30'
+            : 'opacity-60 brightness-95 contrast-115 saturate-110 sm:opacity-70'
+        }`}
+      />
+
+      {/* Subtle Emerald Rim Tint Overlay */}
+      <div
+        className="absolute inset-0 mix-blend-color"
+        style={{
+          background: subtle
+            ? 'radial-gradient(circle at 50% 42%, rgba(16,185,129,0.24), rgba(4,18,12,0.55) 72%)'
+            : 'radial-gradient(circle at 50% 42%, rgba(16,185,129,0.28), rgba(4,18,12,0.55) 70%)',
+        }}
+      />
+
+      {!subtle && (
+        <>
+          {/* Live Pulsing Emerald Eye Flares */}
+          <motion.div
+            animate={{ opacity: [0.45, 0.95, 0.45], scale: [0.92, 1.15, 0.92] }}
+            transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
+            className="absolute h-[4.4%] w-[6.4%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-emerald-400/75 blur-[6px] mix-blend-screen"
+            style={{ left: '33.6%', top: '35.6%' }}
+          />
+          <motion.div
+            animate={{ opacity: [0.45, 0.95, 0.45], scale: [0.92, 1.15, 0.92] }}
+            transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
+            className="absolute h-[4.4%] w-[6.4%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-emerald-400/75 blur-[6px] mix-blend-screen"
+            style={{ left: '64.0%', top: '33.6%' }}
+          />
+        </>
+      )}
+    </div>
+  );
+}
+
 /**
- * Live photorealistic Doctor Doom mask & mystic Latverian energy backdrop for the Home Hero.
+ * Live photorealistic Doctor Doom mask & mystic Latverian energy backdrop for the Trivia pages.
  * Combines the photorealistic armored portrait (/doom-mask.jpg) with seamless radial masking,
  * 3D pointer parallax, breathing scale, pulsing emerald eye flares, rotating arcane rings,
  * and live orbiting sparks.
  */
-export default function DoomMaskBackground() {
+export default function DoomMaskBackground({ subtle = false }) {
   const canvasRef = useRef(null);
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
@@ -21,6 +76,7 @@ export default function DoomMaskBackground() {
   const shiftY = useTransform(smoothY, [-1, 1], [-12, 12]);
 
   useEffect(() => {
+    if (subtle) return undefined;
     const onMove = (e) => {
       const nx = (e.clientX / window.innerWidth) * 2 - 1;
       const ny = (e.clientY / window.innerHeight) * 2 - 1;
@@ -29,9 +85,10 @@ export default function DoomMaskBackground() {
     };
     window.addEventListener('pointermove', onMove, { passive: true });
     return () => window.removeEventListener('pointermove', onMove);
-  }, [mouseX, mouseY]);
+  }, [mouseX, mouseY, subtle]);
 
   useEffect(() => {
+    if (subtle) return undefined;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -83,7 +140,21 @@ export default function DoomMaskBackground() {
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', onResize);
     };
-  }, []);
+  }, [subtle]);
+
+  if (subtle) {
+    return (
+      <div className="pointer-events-none fixed inset-0 z-0 flex items-center justify-center overflow-hidden">
+        <motion.div
+          animate={{ scale: [1, 1.02, 1] }}
+          transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
+          className="relative flex w-[92vw] max-w-[540px] items-center justify-center sm:w-[68vw] sm:max-w-[600px]"
+        >
+          <DoomMaskPortrait subtle />
+        </motion.div>
+      </div>
+    );
+  }
 
   return (
     <div
@@ -118,47 +189,9 @@ export default function DoomMaskBackground() {
         style={{ rotateX, rotateY, x: shiftX, y: shiftY }}
         animate={{ scale: [1, 1.028, 1] }}
         transition={{ duration: 6.5, repeat: Infinity, ease: 'easeInOut' }}
-        className="relative flex w-[135vw] max-w-[1100px] items-center justify-center sm:w-[92vw]"
+        className="relative flex w-[92vw] max-w-[540px] items-center justify-center sm:w-[70vw] sm:max-w-[620px]"
       >
-        <div
-          className="relative aspect-video w-full overflow-hidden"
-          style={{
-            WebkitMaskImage:
-              'radial-gradient(ellipse 46% 68% at 51% 46%, rgba(0,0,0,1) 34%, rgba(0,0,0,0.55) 62%, transparent 86%)',
-            maskImage:
-              'radial-gradient(ellipse 46% 68% at 51% 46%, rgba(0,0,0,1) 34%, rgba(0,0,0,0.55) 62%, transparent 86%)',
-          }}
-        >
-          <img
-            src="/doom-mask.jpg"
-            alt=""
-            aria-hidden="true"
-            className="h-full w-full object-cover object-center opacity-55 brightness-95 contrast-115 saturate-110 sm:opacity-65"
-          />
-
-          {/* Subtle Emerald Rim Tint Overlay */}
-          <div
-            className="absolute inset-0 mix-blend-color"
-            style={{
-              background:
-                'radial-gradient(circle at 51% 40%, rgba(16,185,129,0.28), rgba(4,18,12,0.55) 70%)',
-            }}
-          />
-
-          {/* Live Pulsing Emerald Eye Flares */}
-          <motion.div
-            animate={{ opacity: [0.45, 0.95, 0.45], scale: [0.92, 1.15, 0.92] }}
-            transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
-            className="absolute h-[3.2%] w-[4.4%] rounded-full bg-emerald-400/75 blur-[5px] mix-blend-screen"
-            style={{ left: '45.2%', top: '32.2%' }}
-          />
-          <motion.div
-            animate={{ opacity: [0.45, 0.95, 0.45], scale: [0.92, 1.15, 0.92] }}
-            transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
-            className="absolute h-[3.2%] w-[4.4%] rounded-full bg-emerald-400/75 blur-[5px] mix-blend-screen"
-            style={{ left: '52.4%', top: '31.9%' }}
-          />
-        </div>
+        <DoomMaskPortrait subtle={false} />
       </motion.div>
 
       {/* Live Orbiting Mystic Sparks Canvas */}

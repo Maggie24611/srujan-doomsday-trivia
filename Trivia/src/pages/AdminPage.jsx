@@ -326,7 +326,7 @@ export default function AdminPage() {
         <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
-            onClick={() => window.open('/leaderboard?projector=1', '_blank')}
+            onClick={() => window.open(`${import.meta.env.BASE_URL}leaderboard?projector=1`, '_blank')}
             className="inline-flex items-center gap-2 rounded-xl border border-gold/40 bg-gold/10 px-4 py-2 font-heading text-xs font-bold uppercase tracking-wider text-gold transition hover:bg-gold/20"
           >
             <MonitorPlay className="h-4 w-4" />

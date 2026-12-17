@@ -6,7 +6,8 @@ const AppContext = createContext(null);
 function resolveWsUrl() {
   if (import.meta.env.VITE_WS_URL) return import.meta.env.VITE_WS_URL;
   const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-  return `${proto}//${window.location.host}/ws`;
+  const basePath = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
+  return `${proto}//${window.location.host}${basePath}/ws`;
 }
 
 export function AppProvider({ children }) {
