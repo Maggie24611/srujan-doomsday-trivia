@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Shield,
@@ -66,28 +66,46 @@ export default function AdminPage() {
   const [historyData, setHistoryData] = useState(null);
   const [resetModalOpen, setResetModalOpen] = useState(false);
 
+  const overviewSnapRef = useRef('');
+  const questionsSnapRef = useRef('');
+  const configInitializedRef = useRef(false);
+
   const showToast = (msg) => {
     setToast(msg);
     setTimeout(() => setToast(''), 3500);
   };
 
-  const loadAdminData = useCallback(async () => {
+  const loadAdminData = useCallback(async ({ syncForm = false } = {}) => {
     if (!getAdminToken()) return;
     try {
       const [ov, qRes] = await Promise.all([api.adminOverview(), api.adminGetQuestions()]);
-      setOverview(ov);
-      setQuestions(qRes.questions || []);
+      const ovSnap = JSON.stringify(ov);
+      if (ovSnap !== overviewSnapRef.current) {
+        overviewSnapRef.current = ovSnap;
+        setOverview(ov);
+      }
 
-      const c = ov.eventConfig;
-      setCfgTitle(c.eventTitle);
-      setCfgQuestionsPerQuiz(c.questionsPerQuiz);
-      setCfgTimerSec(c.questionTimerSec);
-      setCfgRegCode(c.registrationCode || '');
+      const nextQuestions = qRes.questions || [];
+      const qSnap = JSON.stringify(nextQuestions);
+      if (qSnap !== questionsSnapRef.current) {
+        questionsSnapRef.current = qSnap;
+        setQuestions(nextQuestions);
+      }
+
+      if (syncForm || !configInitializedRef.current) {
+        const c = ov.eventConfig;
+        setCfgTitle(c.eventTitle);
+        setCfgQuestionsPerQuiz(c.questionsPerQuiz);
+        setCfgTimerSec(c.questionTimerSec);
+        setCfgRegCode(c.registrationCode || '');
+        configInitializedRef.current = true;
+      }
       setError('');
     } catch (err) {
       if (err.status === 401 || err.status === 403) {
         setAdminToken('');
         setAuthed(false);
+        configInitializedRef.current = false;
       } else {
         setError(err.message || 'Failed to load admin data.');
       }
@@ -96,11 +114,14 @@ export default function AdminPage() {
 
   useEffect(() => {
     if (authed) {
-      loadAdminData();
-      const interval = setInterval(loadAdminData, 8000);
+      loadAdminData({ syncForm: true });
+      const interval = setInterval(() => {
+        if (document.hidden || qModalOpen || historyData || resetModalOpen) return;
+        loadAdminData({ syncForm: false });
+      }, 15000);
       return () => clearInterval(interval);
     }
-  }, [authed, loadAdminData]);
+  }, [authed, loadAdminData, qModalOpen, historyData, resetModalOpen]);
 
   const handleLogin = async (e) => {
     e.preventDefault();

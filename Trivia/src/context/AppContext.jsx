@@ -18,11 +18,17 @@ export function AppProvider({ children }) {
   const [wsConnected, setWsConnected] = useState(false);
   const [loadingSession, setLoadingSession] = useState(true);
   const wsRef = useRef(null);
+  const eventSnapshotRef = useRef('');
+  const leaderboardSnapshotRef = useRef('');
 
   const refreshEvent = useCallback(async () => {
     try {
       const data = await api.getEvent();
-      setEventInfo(data);
+      const nextSnap = JSON.stringify(data);
+      if (nextSnap !== eventSnapshotRef.current) {
+        eventSnapshotRef.current = nextSnap;
+        setEventInfo(data);
+      }
       return data;
     } catch (err) {
       console.error('Failed to load event info', err);
@@ -33,8 +39,13 @@ export function AppProvider({ children }) {
   const refreshLeaderboard = useCallback(async () => {
     try {
       const data = await api.getLeaderboard();
-      setLeaderboard(data.leaderboard || []);
-      return data.leaderboard || [];
+      const nextBoard = data.leaderboard || [];
+      const nextSnap = JSON.stringify(nextBoard);
+      if (nextSnap !== leaderboardSnapshotRef.current) {
+        leaderboardSnapshotRef.current = nextSnap;
+        setLeaderboard(nextBoard);
+      }
+      return nextBoard;
     } catch (err) {
       console.error('Failed to load leaderboard', err);
       return [];
@@ -54,10 +65,12 @@ export function AppProvider({ children }) {
       setParticipant(data.participant);
       setParticipantRank(data.rank);
       return data.participant;
-    } catch {
-      setParticipantToken('');
-      setParticipant(null);
-      setParticipantRank(null);
+    } catch (err) {
+      if (err?.status === 401) {
+        setParticipantToken('');
+        setParticipant(null);
+        setParticipantRank(null);
+      }
       return null;
     } finally {
       setLoadingSession(false);
@@ -145,19 +158,23 @@ export function AppProvider({ children }) {
 
     connect();
 
-    // Gentle fallback polling every 15s in case proxy drops WS
-    const poll = setInterval(() => {
-      refreshLeaderboard();
-      refreshEvent();
-    }, 15000);
-
     return () => {
       closed = true;
       if (reconnectTimer) clearTimeout(reconnectTimer);
-      clearInterval(poll);
       if (wsRef.current) wsRef.current.close();
     };
   }, [refreshEvent, refreshLeaderboard, refreshMe]);
+
+  // Fallback polling only when WebSocket is disconnected and tab is visible
+  useEffect(() => {
+    if (wsConnected) return;
+    const poll = setInterval(() => {
+      if (document.hidden) return;
+      refreshLeaderboard();
+      refreshEvent();
+    }, 15000);
+    return () => clearInterval(poll);
+  }, [wsConnected, refreshEvent, refreshLeaderboard]);
 
   const logoutParticipant = useCallback(() => {
     setParticipantToken('');
