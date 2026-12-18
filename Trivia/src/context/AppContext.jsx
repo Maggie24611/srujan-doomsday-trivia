@@ -74,6 +74,8 @@ export function AppProvider({ children }) {
   useEffect(() => {
     let closed = false;
     let reconnectTimer = null;
+    let everOpened = false;
+    let failures = 0;
 
     function connect() {
       if (closed) return;
@@ -82,6 +84,8 @@ export function AppProvider({ children }) {
         wsRef.current = ws;
 
         ws.onopen = () => {
+          everOpened = true;
+          failures = 0;
           if (!closed) setWsConnected(true);
         };
 
@@ -119,7 +123,12 @@ export function AppProvider({ children }) {
         ws.onclose = () => {
           if (!closed) {
             setWsConnected(false);
-            reconnectTimer = setTimeout(connect, 2500);
+            failures += 1;
+            if (!everOpened && failures >= 2) {
+              // Serverless hosts (e.g. Vercel) do not support WebSockets; rely on HTTP polling
+              return;
+            }
+            reconnectTimer = setTimeout(connect, everOpened ? 2500 : 4000);
           }
         };
 
@@ -127,7 +136,10 @@ export function AppProvider({ children }) {
           ws.close();
         };
       } catch {
-        reconnectTimer = setTimeout(connect, 3000);
+        failures += 1;
+        if (everOpened || failures < 2) {
+          reconnectTimer = setTimeout(connect, 3000);
+        }
       }
     }
 
